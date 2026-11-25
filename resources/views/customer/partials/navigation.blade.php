@@ -10,7 +10,7 @@
         </nav>
         <div class="header-actions">
             @auth
-                <a class="button button-outline button-small" href="{{ route('bookings.index') }}">Booking Saya</a>
+                <a class="button button-outline button-small" href="{{ route('cart.index') }}">Keranjang</a>
             @else
                 <a class="button button-outline button-small" href="{{ route('login') }}">Masuk</a>
             @endauth
@@ -25,6 +25,7 @@
         <a href="{{ route('faq') }}">FAQ</a>
         <a href="{{ route('contact') }}">Kontak</a>
         @auth
+            <a href="{{ route('cart.index') }}">Keranjang acara</a>
             <a href="{{ route('account.edit') }}">Profil saya</a>
             <a href="{{ route('bookings.index') }}">Riwayat booking</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="button button-quiet button-small" type="submit">Keluar</button></form>

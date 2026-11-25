@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Customer\AuthController;
 use App\Http\Controllers\Customer\BookingController;
+use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\PageController;
 use App\Http\Controllers\Customer\PaymentController;
 use Illuminate\Support\Facades\Route;
@@ -33,13 +34,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [AuthController::class, 'editAccount'])->name('account.edit');
     Route::put('/account', [AuthController::class, 'updateAccount'])->name('account.update');
 
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/items', [CartController::class, 'store'])->middleware('throttle:10,1')->name('cart.items.store');
+    Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+    Route::post('/cart/submit', [CartController::class, 'submit'])->middleware('throttle:5,1')->name('cart.submit');
+
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/create', [BookingController::class, 'create'])->name('bookings.create');
-    Route::post('/bookings', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
 
     Route::get('/bookings/{booking}/payment', [PaymentController::class, 'show'])->name('payments.show');
+    Route::post('/bookings/{booking}/payment/start', [PaymentController::class, 'start'])->middleware('throttle:5,1')->name('payments.start');
     Route::post('/bookings/{booking}/payment', [PaymentController::class, 'upload'])->middleware('throttle:5,1')->name('payments.upload');
     Route::get('/bookings/{booking}/payments/{payment}/proof', [PaymentController::class, 'proof'])->name('payments.proof');
 });

@@ -90,7 +90,8 @@ class PageController extends Controller
         $blockedDates = BlockedDate::query()->whereBetween('date', [$start, $end])->pluck('date');
         $reservedDates = Booking::query()
             ->whereNotNull('reserved_date')
-            ->whereBetween('reserved_date', [$start, $end])
+            ->whereDate('reserved_date', '>=', $start)
+            ->whereDate('reserved_date', '<=', $end)
             ->pluck('reserved_date');
 
         return response()->json([
@@ -117,7 +118,7 @@ class PageController extends Controller
                 'title' => 'Pertanyaan yang sering diajukan',
                 'intro' => 'Informasi singkat untuk membantu Anda merencanakan acara.',
                 'faqs' => [
-                    ['question' => 'Bagaimana cara mengunci tanggal acara?', 'answer' => 'Pilih paket dan tanggal yang tersedia, lengkapi data acara, lalu unggah bukti pembayaran DP dalam 24 jam. Tanggal terjaga selama booking masih aktif.'],
+                    ['question' => 'Bagaimana cara mengunci tanggal acara?', 'answer' => 'Masukkan detail acara ke keranjang dan kirim permintaan. Vendor akan meninjau terlebih dahulu. Setelah disetujui, mulai pembayaran DP dalam 24 jam untuk menahan tanggal.'],
                     ['question' => 'Apakah harga paket bisa disesuaikan?', 'answer' => 'Harga dasar paket tercantum di halaman paket. Kebutuhan tambahan dapat dikonsultasikan terlebih dahulu sebelum total akhir disepakati.'],
                     ['question' => 'Bagaimana cara mengubah detail booking?', 'answer' => 'Hubungi tim konsultasi melalui WhatsApp dengan menyertakan kode booking. Perubahan tanggal bergantung pada ketersediaan.'],
                     ['question' => 'Apakah pembayaran dilakukan secara online?', 'answer' => 'Untuk simulasi ini pembayaran dilakukan melalui transfer bank dan bukti transfer diunggah dari detail booking.'],

@@ -17,7 +17,7 @@
                     @endforeach
                 </ul>
                 <a class="button button-full" href="{{ route('bookings.create', ['package' => $package->slug]) }}">Pilih tanggal & booking</a>
-                <p class="small text-muted" style="margin: 12px 0 0; text-align: center">Butuh bantuan? <a href="{{ route('contact') }}" style="color: var(--sage-dark); text-decoration: underline">Konsultasi dengan tim</a></p>
+                <p class="small text-muted" style="margin: 12px 0 0; text-align: center">Butuh bantuan? <a href="{{ route('contact') }}" style="color: var(--rose-dark); text-decoration: underline">Konsultasi dengan tim</a></p>
             </div>
             @if ($package->terms)
                 <div class="content-card" style="margin-top: 15px"><h3>Syarat & ketentuan</h3><p class="text-muted small" style="margin: 0">{{ $package->terms }}</p></div>

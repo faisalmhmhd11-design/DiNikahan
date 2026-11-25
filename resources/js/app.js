@@ -48,7 +48,8 @@ document.querySelectorAll('[data-booking-form]').forEach((form) => {
     const updateSummary = () => {
         const selected = packageSelect?.selectedOptions[0];
         const price = Number(selected?.dataset.price || 0);
-        const addonsCost = [...form.querySelectorAll('input[name="addons[]"]:checked')]
+        const selectedAddons = [...form.querySelectorAll('input[name="addons[]"]:checked')];
+        const addonsCost = selectedAddons
             .reduce((total, addon) => total + Number(addon.dataset.addonPrice || 0), 0);
         const total = price + addonsCost;
         const eventDate = eventDateInput?.value;
@@ -61,6 +62,9 @@ document.querySelectorAll('[data-booking-form]').forEach((form) => {
         form.querySelector('[data-summary-guests]').textContent = guestCount ? `${guestCount} orang` : '—';
         form.querySelector('[data-summary-venue]').textContent = form.elements.venue_address.value || '—';
         const currency = (amount) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
+        form.querySelector('[data-summary-addons-list]').textContent = selectedAddons.length
+            ? selectedAddons.map((addon) => addon.closest('.addon-option').querySelector('strong').textContent).join(', ')
+            : 'Tanpa layanan tambahan';
         form.querySelector('[data-summary-addons]').textContent = currency(addonsCost);
         form.querySelector('[data-summary-price]').textContent = currency(price);
         form.querySelector('[data-summary-total]').textContent = currency(total);
@@ -97,7 +101,7 @@ document.querySelectorAll('[data-booking-form]').forEach((form) => {
             return false;
         }
 
-        if (activeStep === 2) {
+        if (activeStep === 3) {
             const selectedCapacity = Number(packageSelect.selectedOptions[0]?.dataset.capacity || 0);
             if (Number(guestCountInput.value) > selectedCapacity) {
                 guestCountInput.setCustomValidity(`Kapasitas paket maksimal ${selectedCapacity} tamu.`);

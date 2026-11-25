@@ -28,8 +28,22 @@
             @endif
         </div>
         <aside class="content-card">
-            <span class="eyebrow">Langkah berikutnya</span><h2 style="font-size: 1.8rem">Status pembayaran</h2>
-            @if ($booking->status === 'pending_payment')
+            <span class="eyebrow">Langkah berikutnya</span><h2 style="font-size: 1.8rem">Status permintaan</h2>
+            @if ($booking->status === 'pending_vendor_approval')
+                <p class="text-muted small">Permintaan sudah masuk dan sedang ditinjau vendor. Kamu belum perlu membayar; tanggal belum ditahan sampai vendor menyetujui.</p>
+            @elseif ($booking->status === 'approved')
+                @if ($booking->vendor_approved_at && $booking->reserved_date)
+                    <p class="text-muted small">Vendor menyetujui permintaan dan tanggal ditahan. Selesaikan DP sebelum {{ $booking->vendor_approved_at->copy()->addHours(24)->translatedFormat('d M Y, H:i') }} WIB.</p>
+                    <form method="POST" action="{{ route('payments.start', $booking) }}">
+                        @csrf
+                        <button class="button button-full" type="submit">Lanjutkan pembayaran DP</button>
+                    </form>
+                @else
+                    <p class="text-muted small">Status persetujuan tercatat, tetapi penahanan tanggal belum lengkap. Silakan hubungi vendor.</p>
+                @endif
+            @elseif ($booking->status === 'rejected')
+                <p class="text-muted small">Vendor belum dapat menerima permintaan ini. Silakan hubungi tim kami untuk membahas pilihan lain.</p>
+            @elseif ($booking->status === 'pending_payment')
                 <p class="text-muted small">Lengkapi DP sebesar 30% sebelum tenggat agar tanggal tetap ditahan.</p>
                 <a class="button button-full" href="{{ route('payments.show', $booking) }}">Lanjutkan pembayaran DP</a>
                 @if ($booking->payment_deadline)<p class="small text-muted" style="margin: 12px 0 0">Batas bayar: {{ $booking->payment_deadline->translatedFormat('d M Y, H:i') }} WIB</p>@endif
@@ -42,7 +56,7 @@
             @elseif ($booking->status === 'cancelled')
                 <p class="text-muted small">Booking ini telah dibatalkan.</p>
             @endif
-            @if (in_array($booking->status, ['pending_payment', 'deposit_paid', 'confirmed'], true) && ($booking->event_date->isFuture() || $booking->event_date->isToday()))
+            @if (in_array($booking->status, ['pending_vendor_approval', 'approved', 'pending_payment', 'deposit_paid', 'confirmed'], true) && ($booking->event_date->isFuture() || $booking->event_date->isToday()))
                 <div style="margin-top: 19px; padding-top: 17px; border-top: 1px solid var(--line)">
                     <p class="small text-muted">Pembatalan kurang dari 30 hari sebelum acara menyebabkan DP hangus.</p>
                     <form method="POST" action="{{ route('bookings.cancel', $booking) }}" onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">

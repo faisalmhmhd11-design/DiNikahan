@@ -20,7 +20,7 @@ class WeddingDatabaseTest extends TestCase
 
         $this->assertDatabaseCount('packages', 3);
         $this->assertDatabaseCount('package_features', 15);
-        $this->assertDatabaseCount('addons', 3);
+        $this->assertDatabaseCount('addons', 24);
         $this->assertDatabaseCount('gallery', 6);
         $this->assertDatabaseCount('testimonials', 3);
         $this->assertDatabaseCount('blocked_dates', 5);

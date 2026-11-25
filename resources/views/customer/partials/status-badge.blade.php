@@ -1,5 +1,8 @@
 @php
     $labels = [
+        'pending_vendor_approval' => 'Menunggu Persetujuan Vendor',
+        'approved' => 'Disetujui Vendor',
+        'rejected' => 'Ditolak Vendor',
         'pending_payment' => 'Menunggu Pembayaran',
         'deposit_paid' => 'DP Dibayar',
         'confirmed' => 'Dikonfirmasi',

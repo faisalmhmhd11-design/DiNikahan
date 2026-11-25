@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'additional_cost',
     'total_price',
     'status',
+    'vendor_approved_at',
     'payment_deadline',
     'cancelled_at',
     'cancellation_reason',
@@ -37,6 +38,7 @@ class Booking extends Model
             'event_date' => 'date',
             'additional_cost' => 'integer',
             'total_price' => 'integer',
+            'vendor_approved_at' => 'datetime',
             'payment_deadline' => 'datetime',
             'cancelled_at' => 'datetime',
         ];

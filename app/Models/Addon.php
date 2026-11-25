@@ -6,9 +6,18 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['name', 'description', 'price', 'is_active'])]
+#[Fillable(['name', 'category', 'description', 'price', 'is_active'])]
 class Addon extends Model
 {
+    public const array CATEGORY_LABELS = [
+        'decoration' => 'Dekorasi',
+        'catering' => 'Catering',
+        'photography' => 'Fotografi & dokumentasi',
+        'entertainment' => 'Hiburan & acara',
+        'makeup' => 'Rias & busana',
+        'other' => 'Layanan lainnya',
+    ];
+
     protected function casts(): array
     {
         return [

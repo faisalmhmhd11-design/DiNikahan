@@ -23,6 +23,11 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

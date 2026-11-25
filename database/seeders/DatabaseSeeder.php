@@ -22,9 +22,30 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         foreach ([
-            ['name' => 'Tambahan catering 50 tamu', 'description' => 'Tambahan sajian catering untuk 50 tamu.', 'price' => 4500000],
-            ['name' => 'Live music akustik', 'description' => 'Penampilan musik akustik selama resepsi.', 'price' => 3500000],
-            ['name' => 'Photobooth 3 jam', 'description' => 'Photobooth dengan cetak foto untuk tamu.', 'price' => 2500000],
+            ['name' => 'Dekorasi akad intimate', 'category' => 'decoration', 'description' => 'Dekorasi khusus untuk prosesi akad.', 'price' => 6000000],
+            ['name' => 'Dekorasi pelaminan premium', 'category' => 'decoration', 'description' => 'Pelaminan dan dekorasi utama dengan bunga pilihan.', 'price' => 12000000],
+            ['name' => 'Dekorasi area penerima tamu', 'category' => 'decoration', 'description' => 'Area penyambutan tamu dengan dekorasi senada.', 'price' => 2800000],
+            ['name' => 'Backdrop photowall premium', 'category' => 'decoration', 'description' => 'Backdrop tambahan untuk area foto tamu.', 'price' => 3500000],
+            ['name' => 'Tambahan catering 50 tamu', 'category' => 'catering', 'description' => 'Tambahan sajian catering untuk 50 tamu.', 'price' => 4500000],
+            ['name' => 'Meja dessert 50 porsi', 'category' => 'catering', 'description' => 'Pilihan dessert tambahan untuk 50 tamu.', 'price' => 3200000],
+            ['name' => 'Live cooking stall 100 porsi', 'category' => 'catering', 'description' => 'Satu stall live cooking dengan 100 porsi sajian.', 'price' => 5500000],
+            ['name' => 'Welcome drink 100 gelas', 'category' => 'catering', 'description' => 'Minuman sambutan untuk 100 tamu pertama.', 'price' => 1800000],
+            ['name' => 'Fotografer pernikahan 6 jam', 'category' => 'photography', 'description' => 'Dokumentasi foto acara hingga 6 jam.', 'price' => 5500000],
+            ['name' => 'Video highlight cinematic', 'category' => 'photography', 'description' => 'Video highlight sinematik momen acara.', 'price' => 6500000],
+            ['name' => 'Fotografer kedua 4 jam', 'category' => 'photography', 'description' => 'Fotografer tambahan untuk menangkap momen dari sudut berbeda.', 'price' => 3500000],
+            ['name' => 'Album foto cetak premium', 'category' => 'photography', 'description' => 'Album foto cetak hardcover untuk kenangan keluarga.', 'price' => 2200000],
+            ['name' => 'MC profesional', 'category' => 'entertainment', 'description' => 'Pembawa acara untuk resepsi pernikahan.', 'price' => 2500000],
+            ['name' => 'Live music akustik', 'category' => 'entertainment', 'description' => 'Penampilan musik akustik selama resepsi.', 'price' => 5000000],
+            ['name' => 'Penyanyi solo', 'category' => 'entertainment', 'description' => 'Penampilan penyanyi solo untuk mengiringi resepsi.', 'price' => 3500000],
+            ['name' => 'Saxophone set', 'category' => 'entertainment', 'description' => 'Penampilan saxophone untuk suasana resepsi yang hangat.', 'price' => 4000000],
+            ['name' => 'Makeup artist pengantin', 'category' => 'makeup', 'description' => 'Rias pengantin untuk satu rangkaian acara.', 'price' => 4500000],
+            ['name' => 'Makeup ibu pengantin', 'category' => 'makeup', 'description' => 'Rias untuk satu orang ibu pengantin.', 'price' => 2500000],
+            ['name' => 'Busana pengantin tambahan', 'category' => 'makeup', 'description' => 'Satu set busana pengantin tambahan.', 'price' => 5500000],
+            ['name' => 'Busana orang tua', 'category' => 'makeup', 'description' => 'Busana untuk sepasang orang tua pengantin.', 'price' => 3500000],
+            ['name' => 'Photobooth 3 jam', 'category' => 'other', 'description' => 'Photobooth dengan cetak foto untuk tamu.', 'price' => 2500000],
+            ['name' => 'Koordinator acara hari-H', 'category' => 'other', 'description' => 'Koordinator tambahan untuk membantu kelancaran acara.', 'price' => 3500000],
+            ['name' => 'LED screen resepsi', 'category' => 'other', 'description' => 'Layar LED untuk menampilkan foto dan video acara.', 'price' => 6000000],
+            ['name' => 'Welcome sign dan guest book', 'category' => 'other', 'description' => 'Papan sambutan dan buku ucapan untuk para tamu.', 'price' => 1500000],
         ] as $addon) {
             Addon::updateOrCreate(['name' => $addon['name']], [...$addon, 'is_active' => true]);
         }
