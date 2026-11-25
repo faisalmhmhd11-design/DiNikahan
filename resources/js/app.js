@@ -1,6 +1,33 @@
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const mobileMenu = document.querySelector('[data-mobile-menu]');
 
+const revealCards = [...document.querySelectorAll(
+    '.package-card, .feature-tile, .quote-card, .gallery-item, .booking-card, .booking-list-card',
+)];
+
+if ('IntersectionObserver' in window) {
+    revealCards.forEach((card, index) => {
+        card.classList.add('js-card-reveal');
+        card.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
+    });
+
+    const cardObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+        });
+    }, {
+        rootMargin: '0px 0px -8% 0px',
+        threshold: 0.08,
+    });
+
+    revealCards.forEach((card) => cardObserver.observe(card));
+} else {
+    revealCards.forEach((card) => card.classList.add('is-visible'));
+}
+
 menuToggle?.addEventListener('click', () => {
     const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
     menuToggle.setAttribute('aria-expanded', String(!expanded));
