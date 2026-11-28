@@ -51,6 +51,12 @@ class CartController extends Controller
 
         $package = Package::query()->where('is_active', true)->findOrFail($validated['package_id']);
 
+        if (! $package->vendor?->isVendor()) {
+            throw ValidationException::withMessages([
+                'package_id' => 'Paket ini belum ditugaskan kepada vendor dan belum dapat dipesan.',
+            ]);
+        }
+
         if ($validated['guest_count'] > $package->guest_capacity) {
             throw ValidationException::withMessages([
                 'guest_count' => "Kapasitas paket ini maksimal {$package->guest_capacity} tamu.",
@@ -129,7 +135,7 @@ class CartController extends Controller
         $bookings = DB::transaction(function () use ($request): array {
             $cartItems = CartItem::query()
                 ->where('user_id', $request->user()->id)
-                ->with(['package', 'addons'])
+                ->with(['package.vendor', 'addons'])
                 ->lockForUpdate()
                 ->get();
 
@@ -159,6 +165,7 @@ class CartController extends Controller
                 }
 
                 if (! $cartItem->package->is_active
+                    || ! $cartItem->package->vendor?->isVendor()
                     || $cartItem->guest_count > $cartItem->package->guest_capacity
                     || $cartItem->addons->contains(fn (Addon $addon): bool => ! $addon->is_active)) {
                     throw ValidationException::withMessages([
@@ -176,6 +183,7 @@ class CartController extends Controller
                 $booking = Booking::query()->create([
                     'booking_code' => 'DN-'.Str::upper(Str::random(10)),
                     'user_id' => $request->user()->id,
+                    'vendor_id' => $cartItem->package->vendor_id,
                     'package_id' => $cartItem->package_id,
                     'event_date' => $date,
                     'reserved_date' => null,

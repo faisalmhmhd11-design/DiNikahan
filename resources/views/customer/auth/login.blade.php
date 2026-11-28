@@ -4,7 +4,7 @@
 @section('content')
     <section class="auth-wrap"><div class="container">
         <div class="auth-card">
-            <span class="eyebrow">Selamat datang kembali</span><h1>Masuk ke akunmu.</h1><p class="text-muted small">Lanjutkan mengatur detail hari istimewamu.</p>
+            <span class="eyebrow">Selamat datang kembali</span><h1>Masuk ke akunmu.</h1><p class="text-muted small">Pelanggan dapat melanjutkan booking; akun vendor akan diarahkan ke dashboard untuk meninjau permintaan.</p>
             <form method="POST" action="{{ route('login.store') }}">
                 @csrf
                 <div class="form-control"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required autofocus>@error('email')<span class="form-error">{{ $message }}</span>@enderror</div>

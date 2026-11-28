@@ -36,6 +36,10 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        if (Auth::user()->isVendor()) {
+            return redirect()->route('vendor.dashboard');
+        }
+
         return redirect()->intended(route('account.edit'));
     }
 

@@ -19,7 +19,7 @@ class PageController extends Controller
     public function home(): View
     {
         return view('customer.home', [
-            'packages' => Package::query()->where('is_active', true)->where('is_featured', true)->with('features')->take(3)->get(),
+            'packages' => Package::query()->where('is_active', true)->where('is_featured', true)->with(['features', 'vendor'])->take(3)->get(),
             'gallery' => Gallery::query()->where('is_published', true)->orderBy('sort_order')->take(4)->get(),
             'testimonials' => Testimonial::query()->where('is_published', true)->latest()->take(3)->get(),
         ]);
@@ -35,7 +35,7 @@ class PageController extends Controller
 
         $packages = Package::query()
             ->where('is_active', true)
-            ->with('features')
+            ->with(['features', 'vendor'])
             ->when(isset($filters['min_price']), fn ($query) => $query->where('price', '>=', $filters['min_price']))
             ->when(isset($filters['max_price']), fn ($query) => $query->where('price', '<=', $filters['max_price']))
             ->when(
@@ -52,7 +52,7 @@ class PageController extends Controller
     public function package(Package $package): View
     {
         abort_unless($package->is_active, 404);
-        $package->load('features');
+        $package->load(['features', 'vendor']);
 
         return view('customer.packages.show', compact('package'));
     }

@@ -17,7 +17,11 @@
         </ul>
         <div class="package-actions">
             <a class="button button-outline button-small" href="{{ route('packages.show', $package) }}">Detail</a>
-            <a class="button button-small" href="{{ route('bookings.create', ['package' => $package->slug]) }}">Pilih paket</a>
+            @if ($package->vendor?->isVendor())
+                <a class="button button-small" href="{{ route('bookings.create', ['package' => $package->slug]) }}">Pilih paket</a>
+            @else
+                <span class="button button-quiet button-small" aria-disabled="true">Belum tersedia</span>
+            @endif
         </div>
     </div>
 </article>

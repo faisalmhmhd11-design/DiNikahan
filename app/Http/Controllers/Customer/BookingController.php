@@ -30,7 +30,11 @@ class BookingController extends Controller
 
     public function create(): View
     {
-        $packages = Package::query()->where('is_active', true)->orderBy('price')->get();
+        $packages = Package::query()
+            ->where('is_active', true)
+            ->whereHas('vendor', fn ($query) => $query->where('role', 'vendor'))
+            ->orderBy('price')
+            ->get();
 
         return view('customer.bookings.create', [
             'packages' => $packages,

@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'slug',
+    'vendor_id',
     'name',
     'short_description',
     'description',
@@ -33,6 +35,11 @@ class Package extends Model
     public function features(): HasMany
     {
         return $this->hasMany(PackageFeature::class)->orderBy('sort_order');
+    }
+
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'vendor_id');
     }
 
     public function bookings(): HasMany

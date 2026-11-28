@@ -23,6 +23,9 @@
                                 <option value="{{ $package->id }}" data-price="{{ $package->price }}" data-capacity="{{ $package->guest_capacity }}" @selected(old('package_id', $packages->firstWhere('slug', $selectedPackage)?->id) == $package->id)>{{ $package->name }} — Rp {{ number_format($package->price, 0, ',', '.') }} (maks. {{ number_format($package->guest_capacity) }} tamu)</option>
                             @endforeach
                         </select>
+                        @if ($packages->isEmpty())
+                            <span class="text-muted small">Belum ada paket yang tersedia untuk dipesan.</span>
+                        @endif
                         @error('package_id')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
                     <input type="hidden" name="event_date" value="{{ old('event_date') }}" data-event-date>

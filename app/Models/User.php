@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'address', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'address', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -26,6 +26,21 @@ class User extends Authenticatable
     public function cartItems(): HasMany
     {
         return $this->hasMany(CartItem::class);
+    }
+
+    public function vendorPackages(): HasMany
+    {
+        return $this->hasMany(Package::class, 'vendor_id');
+    }
+
+    public function vendorBookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'vendor_id');
+    }
+
+    public function isVendor(): bool
+    {
+        return $this->role === 'vendor';
     }
 
     /**

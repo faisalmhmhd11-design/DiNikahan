@@ -16,7 +16,11 @@
                         <li>{{ $feature->name }}</li>
                     @endforeach
                 </ul>
-                <a class="button button-full" href="{{ route('bookings.create', ['package' => $package->slug]) }}">Pilih tanggal & booking</a>
+                @if ($package->vendor?->isVendor())
+                    <a class="button button-full" href="{{ route('bookings.create', ['package' => $package->slug]) }}">Pilih tanggal & booking</a>
+                @else
+                    <span class="button button-quiet button-full" aria-disabled="true">Paket belum tersedia untuk booking</span>
+                @endif
                 <p class="small text-muted" style="margin: 12px 0 0; text-align: center">Butuh bantuan? <a href="{{ route('contact') }}" style="color: var(--rose-dark); text-decoration: underline">Konsultasi dengan tim</a></p>
             </div>
             @if ($package->terms)

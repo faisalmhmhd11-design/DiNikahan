@@ -39,6 +39,9 @@ class CustomerBookingFlowTest extends TestCase
         ] as $url) {
             $this->get($url)->assertOk();
         }
+        $this->get(route('packages.show', 'sakura-intimate'))
+            ->assertOk()
+            ->assertSeeText('Paket belum tersedia untuk booking');
 
         $blockedDate = DB::table('blocked_dates')->value('date');
         $response = $this->getJson(route('availability', ['month' => substr($blockedDate, 0, 7)]));
@@ -81,6 +84,9 @@ class CustomerBookingFlowTest extends TestCase
         $user = User::factory()->create();
         $package = Package::query()->where('slug', 'sakura-intimate')->firstOrFail();
         $secondPackage = Package::query()->where('slug', 'amara-classic')->firstOrFail();
+        $vendor = User::factory()->vendor()->create();
+        $package->update(['vendor_id' => $vendor->id]);
+        $secondPackage->update(['vendor_id' => $vendor->id]);
         $addons = Addon::query()->get();
         $additionalCost = $addons->sum('price');
         $firstDate = now()->addDays(120)->toDateString();
@@ -114,6 +120,7 @@ class CustomerBookingFlowTest extends TestCase
             'addon_id' => $addons->firstWhere('category', 'decoration')->id,
         ]);
         foreach (Booking::query()->get() as $booking) {
+            $this->assertSame($vendor->id, $booking->vendor_id);
             $this->assertSame('pending_vendor_approval', $booking->status);
             $this->assertNull($booking->reserved_date);
             $this->assertNull($booking->payment_deadline);
@@ -125,6 +132,7 @@ class CustomerBookingFlowTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $user = User::factory()->create();
         $package = Package::query()->where('slug', 'sakura-intimate')->firstOrFail();
+        $package->update(['vendor_id' => User::factory()->vendor()->create()->id]);
         $date = now()->addDays(120)->toDateString();
 
         $this->actingAs($user)
@@ -148,6 +156,7 @@ class CustomerBookingFlowTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $user = User::factory()->create();
         $package = Package::query()->where('slug', 'sakura-intimate')->firstOrFail();
+        $package->update(['vendor_id' => User::factory()->vendor()->create()->id]);
         $date = now()->addDays(120)->toDateString();
         $payload = $this->bookingData($package, $date);
 
@@ -174,12 +183,27 @@ class CustomerBookingFlowTest extends TestCase
         $this->assertDatabaseCount('cart_items', 1);
     }
 
+    public function test_customer_cannot_add_a_package_that_has_no_vendor(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $user = User::factory()->create();
+        $package = Package::query()->where('slug', 'sakura-intimate')->firstOrFail();
+
+        $this->actingAs($user)
+            ->from(route('bookings.create'))
+            ->post(route('cart.items.store'), $this->bookingData($package, now()->addDays(120)->toDateString()))
+            ->assertSessionHasErrors('package_id');
+
+        $this->assertDatabaseCount('cart_items', 0);
+    }
+
     public function test_customers_cannot_view_or_remove_another_customers_cart_items(): void
     {
         $this->seed(DatabaseSeeder::class);
         $owner = User::factory()->create();
         $otherUser = User::factory()->create();
         $package = Package::query()->where('slug', 'sakura-intimate')->firstOrFail();
+        $package->update(['vendor_id' => User::factory()->vendor()->create()->id]);
         $date = now()->addDays(120)->toDateString();
 
         $this->actingAs($otherUser)
@@ -240,6 +264,7 @@ class CustomerBookingFlowTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $user = User::factory()->create();
         $package = Package::query()->where('slug', 'sakura-intimate')->firstOrFail();
+        $package->update(['vendor_id' => User::factory()->vendor()->create()->id]);
         $date = now()->addDays(120)->toDateString();
         $booking = $this->createBooking($user, $package, $date, [
             'status' => 'approved',

@@ -5,6 +5,8 @@ use App\Http\Controllers\Customer\BookingController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\PageController;
 use App\Http\Controllers\Customer\PaymentController;
+use App\Http\Controllers\Vendor\BookingApprovalController;
+use App\Http\Controllers\Vendor\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -31,6 +33,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/account', [AuthController::class, 'editAccount'])->name('account.edit');
     Route::put('/account', [AuthController::class, 'updateAccount'])->name('account.update');
 
@@ -49,3 +54,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings/{booking}/payment', [PaymentController::class, 'upload'])->middleware('throttle:5,1')->name('payments.upload');
     Route::get('/bookings/{booking}/payments/{payment}/proof', [PaymentController::class, 'proof'])->name('payments.proof');
 });
+
+Route::prefix('vendor')
+    ->name('vendor.')
+    ->middleware(['auth', 'role:vendor'])
+    ->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::post('/bookings/{booking}/approve', [BookingApprovalController::class, 'approve'])->name('bookings.approve');
+        Route::post('/bookings/{booking}/reject', [BookingApprovalController::class, 'reject'])->name('bookings.reject');
+    });

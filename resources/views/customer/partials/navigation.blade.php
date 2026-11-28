@@ -1,6 +1,8 @@
 <header class="header">
     <div class="container header-inner">
-        <a class="brand" href="{{ route('home') }}"><span class="brand-mark">D</span><span>DiNikahan</span></a>
+        <a class="brand" href="{{ route('home') }}" aria-label="DiNikahan">
+            <img class="brand-logo" src="{{ asset('images/dinikahan.jpg') }}" alt="DiNikahan">
+        </a>
         <nav class="desktop-nav" aria-label="Navigasi utama">
             <a href="{{ route('home') }}">Beranda</a>
             <a href="{{ route('packages.index') }}">Paket</a>
