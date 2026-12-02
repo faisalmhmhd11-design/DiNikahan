@@ -18,6 +18,37 @@
             </div>
 
             <div class="vendor-section-heading">
+                <div><span class="eyebrow">Kelola ketersediaan</span><h2>Paket saya</h2></div>
+            </div>
+            @if ($packages->isNotEmpty())
+                <div class="vendor-package-list">
+                    @foreach ($packages as $package)
+                        <article class="vendor-package-card">
+                            <div>
+                                <h3>{{ $package->name }}</h3>
+                                <span class="status {{ $package->is_active ? 'status-active' : 'status-inactive' }}">
+                                    {{ $package->is_active ? 'Tersedia' : 'Tidak tersedia' }}
+                                </span>
+                            </div>
+                            <form method="POST" action="{{ route('vendor.packages.availability.update', $package) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="is_active" value="{{ $package->is_active ? '0' : '1' }}">
+                                <button class="button button-outline button-small" type="submit">
+                                    {{ $package->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                </button>
+                            </form>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <div class="empty-state">
+                    <h3>Belum ada paket yang ditugaskan.</h3>
+                    <p>Hubungi pengelola untuk menugaskan paket ke akun vendor Anda.</p>
+                </div>
+            @endif
+
+            <div class="vendor-section-heading">
                 <div><span class="eyebrow">Perlu ditinjau</span><h2>Pesanan masuk</h2></div>
             </div>
 

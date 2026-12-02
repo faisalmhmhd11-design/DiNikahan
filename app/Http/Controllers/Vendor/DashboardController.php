@@ -21,10 +21,14 @@ class DashboardController extends Controller
             ->with(['package', 'addons'])
             ->latest()
             ->paginate(10);
+        $packages = $request->user()->vendorPackages()
+            ->orderBy('name')
+            ->get();
 
         return view('vendor.dashboard', [
             'bookingCounts' => $bookingCounts,
             'pendingBookings' => $pendingBookings,
+            'packages' => $packages,
         ]);
     }
 }

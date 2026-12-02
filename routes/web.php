@@ -7,6 +7,7 @@ use App\Http\Controllers\Customer\PageController;
 use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\Vendor\BookingApprovalController;
 use App\Http\Controllers\Vendor\DashboardController;
+use App\Http\Controllers\Vendor\PackageAvailabilityController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -60,6 +61,8 @@ Route::prefix('vendor')
     ->middleware(['auth', 'role:vendor'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::patch('/packages/{package}/availability', [PackageAvailabilityController::class, 'update'])
+            ->name('packages.availability.update');
         Route::post('/bookings/{booking}/approve', [BookingApprovalController::class, 'approve'])->name('bookings.approve');
         Route::post('/bookings/{booking}/reject', [BookingApprovalController::class, 'reject'])->name('bookings.reject');
     });

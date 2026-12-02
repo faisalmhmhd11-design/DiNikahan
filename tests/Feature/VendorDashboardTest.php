@@ -33,6 +33,9 @@ class VendorDashboardTest extends TestCase
         $this->actingAs($vendor)
             ->get(route('vendor.dashboard'))
             ->assertOk()
+            ->assertSee(route('vendor.dashboard'), false)
+            ->assertDontSee(route('account.edit'), false)
+            ->assertDontSee(route('cart.index'), false)
             ->assertSeeText($ownBooking->booking_code)
             ->assertDontSeeText($otherBooking->booking_code);
         $this->post(route('vendor.bookings.approve', $otherBooking))->assertNotFound();
@@ -114,13 +117,78 @@ class VendorDashboardTest extends TestCase
         ]);
     }
 
+    public function test_vendor_can_toggle_availability_of_an_assigned_package(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $vendor = User::factory()->vendor()->create();
+        $package = Package::query()->where('slug', 'sakura-intimate')->firstOrFail();
+        $package->update(['vendor_id' => $vendor->id]);
+
+        $this->actingAs($vendor)
+            ->get(route('vendor.dashboard'))
+            ->assertOk()
+            ->assertSeeText($package->name)
+            ->assertSeeText('Tersedia');
+
+        $this->patch(route('vendor.packages.availability.update', $package), ['is_active' => '0'])
+            ->assertRedirect(route('vendor.dashboard'))
+            ->assertSessionHas('success', "Paket {$package->name} sekarang tidak tersedia untuk booking.");
+
+        $this->assertDatabaseHas('packages', [
+            'id' => $package->id,
+            'is_active' => false,
+        ]);
+        $this->get(route('packages.index'))
+            ->assertViewHas('packages', fn ($packages): bool => ! $packages->contains('id', $package->id));
+        $this->get(route('packages.show', $package))->assertNotFound();
+
+        $this->actingAs($vendor)
+            ->patch(route('vendor.packages.availability.update', $package), ['is_active' => '1'])
+            ->assertRedirect(route('vendor.dashboard'))
+            ->assertSessionHas('success', "Paket {$package->name} sekarang tersedia untuk booking.");
+
+        $this->assertDatabaseHas('packages', [
+            'id' => $package->id,
+            'is_active' => true,
+        ]);
+        $this->get(route('packages.index'))
+            ->assertViewHas('packages', fn ($packages): bool => $packages->contains('id', $package->id));
+    }
+
+    public function test_vendor_cannot_change_another_vendors_package_availability(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $vendor = User::factory()->vendor()->create();
+        $otherVendor = User::factory()->vendor()->create();
+        $package = Package::query()->where('slug', 'sakura-intimate')->firstOrFail();
+        $package->update(['vendor_id' => $otherVendor->id]);
+
+        $this->actingAs($vendor)
+            ->patch(route('vendor.packages.availability.update', $package), ['is_active' => '0'])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('packages', [
+            'id' => $package->id,
+            'vendor_id' => $otherVendor->id,
+            'is_active' => true,
+        ]);
+    }
+
     public function test_vendor_cannot_access_customer_account_routes(): void
     {
         $vendor = User::factory()->vendor()->create();
 
         $this->actingAs($vendor)
             ->get(route('cart.index'))
-            ->assertForbidden();
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error', 'Untuk membuka area customer, silakan masuk dengan akun customer.');
+
+        $this->assertGuest();
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSeeText('Masuk ke akunmu.')
+            ->assertSeeText('Untuk membuka area customer, silakan masuk dengan akun customer.');
     }
 
     public function test_vendor_login_redirects_to_the_vendor_dashboard(): void

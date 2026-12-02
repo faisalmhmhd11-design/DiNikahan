@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#fffefa">
+    <meta name="theme-color" content="#fffdfa">
     <title>@yield('title', 'Dashboard Vendor') | DiNikahan</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -12,7 +12,7 @@
     <header class="vendor-header">
         <div class="container vendor-header-inner">
             <a class="brand" href="{{ route('vendor.dashboard') }}" aria-label="DiNikahan Vendor">
-                <img class="brand-logo" src="{{ asset('images/dinikahan.jpg') }}" alt="DiNikahan">
+                <img class="brand-logo" src="{{ asset('images/dinikahan-logo.png') }}" alt="DiNikahan">
             </a>
             <div class="vendor-header-actions">
                 <span class="small">{{ auth()->user()->name }}</span>

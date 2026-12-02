@@ -3,7 +3,7 @@
         <div class="footer-grid">
             <div>
                 <a class="brand" href="{{ route('home') }}" aria-label="DiNikahan">
-                    <img class="brand-logo" src="{{ asset('images/dinikahan.jpg') }}" alt="DiNikahan">
+                    <img class="brand-logo" src="{{ asset('images/dinikahan-logo.png') }}" alt="DiNikahan">
                 </a>
                 <p style="max-width: 370px; margin-top: 13px">Membantu merayakan kisah cinta dengan perencanaan yang hangat, rapi, dan terasa personal.</p>
             </div>
